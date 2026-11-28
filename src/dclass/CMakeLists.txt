@@ -56,6 +56,16 @@ add_library(dclass
 )
 set_target_properties(dclass PROPERTIES LINK_FLAGS -lfl)
 
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+	include(CheckCXXCompilerFlag)
+	check_cxx_compiler_flag("-Wno-error=free-nonheap-object" HAS_FREE_NONHEAP_OBJECT_FLAG)
+	if(HAS_FREE_NONHEAP_OBJECT_FLAG)
+		# Keep GCC's generated Bison stack-cleanup warning nonfatal.
+		set_source_files_properties(file/parser.cpp PROPERTIES
+			COMPILE_FLAGS "-Wno-error=free-nonheap-object")
+	endif()
+endif()
+
 # Workaround for Flex bug #140:
 if(NOT MSVC)
 	set_source_files_properties(file/lexer.cpp PROPERTIES COMPILE_FLAGS -Wno-sign-compare)

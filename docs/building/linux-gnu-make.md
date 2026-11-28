@@ -22,6 +22,24 @@ After setting up your environment you can compile with any of the following:
 
 	cmake . && make
 
+### Modern GCC ###
+Warnings remain errors for handwritten code. The generated Bison parser keeps
+`free-nonheap-object` warnings visible without treating them as errors, when GCC
+supports that flag. No global warning suppression is needed.
+
+To rebuild an existing out-of-source build after pulling these fixes, remove any
+previous global warning workaround and use a small worker count on memory-limited
+servers:
+
+```
+cd build
+cmake .. -DCMAKE_CXX_FLAGS=""
+cmake --build . --parallel 2
+```
+
+If you have other custom `CMAKE_CXX_FLAGS`, preserve them and remove only the
+temporary `-Wno-error=free-nonheap-object` flag.
+
 
 ### Handling Build Artifacts ###
 When contributing to the Astron repository or a branch you should not add build
